@@ -7,8 +7,8 @@
   "author": "Rod Vagg <r@va.gg> (https://github.com/rvagg)",
   "dependencies": {
     "@fastify/static": "^10.1.8",
-    "bole": "~6.0.13",
-    "fastify": "^5.12.7",
+    "bole": "~6.0.14",
+    "fastify": "^5.12.8",
     "lru-cache": "^11.5.3"
   },
   "scripts": {
