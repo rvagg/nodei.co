@@ -6,7 +6,7 @@
   "main": "nodeico-fastify.js",
   "author": "Rod Vagg <r@va.gg> (https://github.com/rvagg)",
   "dependencies": {
-    "@fastify/static": "^10.1.8",
+    "@fastify/static": "^11.0.0",
     "bole": "~6.0.14",
     "fastify": "^5.12.8",
     "lru-cache": "^11.5.3"
