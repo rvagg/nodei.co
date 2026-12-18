@@ -250,73 +250,24 @@ export default function createServer () {
     }
   })
 
-  // Package info page - supports scoped packages
-  fastify.get('/npm/:scope/:pkg/', async (request, reply) => {
-    const pkg = `${request.params.scope}/${request.params.pkg}`
+  // Legacy badge links accept either prefix, with or without a trailing slash.
+  for (const prefix of ['/npm', '/npm-dl']) {
+    fastify.get(`${prefix}/:pkg`, redirectPackage)
+    fastify.get(`${prefix}/:pkg/`, redirectPackage)
+    fastify.get(`${prefix}/:scope/:pkg`, redirectPackage)
+    fastify.get(`${prefix}/:scope/:pkg/`, redirectPackage)
+  }
+
+  function redirectPackage (request, reply) {
+    const { scope, pkg: name } = request.params
+    const pkg = scope ? `${scope}/${name}` : name
 
     if (!validName(pkg)) {
-      reply.code(400)
-      return { error: `Invalid package name: ${pkg}` }
+      return reply.code(400).send({ error: `Invalid package name: ${pkg}` })
     }
 
-    try {
-      const data = await npmRegistry.getPackageInfo(pkg, {})
-
-      if (!data) {
-        reply.code(404)
-        return { error: `Package not found: ${pkg}` }
-      }
-
-      // Simple redirect to main page with hash
-      reply.redirect(`/#${encodeURIComponent(pkg)}`, 302)
-    } catch (error) {
-      request.reqLog.error({
-        error: error.message,
-        package: pkg,
-        route: 'package-redirect-scoped'
-      })
-      if (error.message.includes('404')) {
-        reply.code(404)
-        return { error: `Package not found: ${pkg}` }
-      }
-      reply.code(500)
-      return { error: error.message }
-    }
-  })
-
-  // Package info page - for regular packages
-  fastify.get('/npm/:pkg/', async (request, reply) => {
-    const { pkg } = request.params
-
-    if (!validName(pkg)) {
-      reply.code(400)
-      return { error: `Invalid package name: ${pkg}` }
-    }
-
-    try {
-      const data = await npmRegistry.getPackageInfo(pkg, {})
-
-      if (!data) {
-        reply.code(404)
-        return { error: `Package not found: ${pkg}` }
-      }
-
-      // Simple redirect to main page with hash
-      reply.redirect(`/#${pkg}`, 302)
-    } catch (error) {
-      request.reqLog.error({
-        error: error.message,
-        package: pkg,
-        route: 'package-redirect'
-      })
-      if (error.message.includes('404')) {
-        reply.code(404)
-        return { error: `Package not found: ${pkg}` }
-      }
-      reply.code(500)
-      return { error: error.message }
-    }
-  })
+    return reply.redirect(`https://www.npmjs.com/package/${pkg}`)
+  }
 
   // Badge request handler
   async function handleBadgeRequest (request, reply, format) {

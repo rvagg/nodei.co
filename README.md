@@ -42,6 +42,8 @@ Replace `package-name` with your npm package name:
 [![NPM](https://nodei.co/npm/package-name.svg)](https://nodei.co/npm/package-name/)
 ```
 
+Clicking the badge opens the package page on npm.
+
 ### Badge Styles
 
 #### Modern Compact Badges
