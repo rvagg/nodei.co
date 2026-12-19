@@ -1,6 +1,16 @@
 import fs from 'fs'
 import bole from 'bole'
 import createServer from './nodeico-fastify.js'
+import { pathToFileURL } from 'node:url'
+
+// True when Node was started with this file, also on Windows and through symlinks.
+function isMainModule () {
+  try {
+    return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href
+  } catch {
+    return false
+  }
+}
 
 // Setup logging
 const isDev = (/^dev/i).test(process.env.NODE_ENV)
@@ -22,7 +32,7 @@ const log = bole('server')
 const port = process.env.PORT || 3000
 const host = process.env.HOST || 'localhost'
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule()) {
   const server = createServer()
 
   server.listen({ port, host }, (err) => {
